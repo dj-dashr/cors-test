@@ -3,23 +3,37 @@
 <head><title>KS-07 CORS PoC</title></head>
 <body>
 <h3>KS-07 CORS Browser Test</h3>
-<p>Open F12 Console to see result</p>
-<pre id="out">Running...</pre>
+<button onclick="runTest()">Run Test</button>
+<pre id="out">Click Run Test...</pre>
 <script>
-fetch('https://konekt-store-ecode.kargotest.com/rest/s1/konekt-store/v1/productStore/PHC_Step1_Prd_Store/categories', {
-  method: 'GET',
-  credentials: 'include',
-  headers: { 'Accept': 'application/json' }
-})
-.then(r => r.json())
-.then(data => {
-  document.getElementById('out').textContent = JSON.stringify(data, null, 2);
-  console.log('SUCCESS - cross-origin read:', data);
-})
-.catch(err => {
-  document.getElementById('out').textContent = 'BLOCKED: ' + err;
-  console.log('BLOCKED:', err);
-});
+async function runTest() {
+  document.getElementById('out').textContent = 'Step 1: Logging in...';
+  try {
+    const login = await fetch('https://konekt-store-ecode.kargotest.com/rest/s1/konekt-store/v1/login', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        username: 'OPV1_PROD_API_USER',
+        password: 'phctStore@2026',
+        productStoreId: 'PHC_Step1_Prd_Store'
+      })
+    });
+    const loginData = await login.json();
+    document.getElementById('out').textContent = 'Step 1 login responseCode: ' + loginData.responseCode + '\n\nStep 2: Fetching categories...';
+    const cats = await fetch('https://konekt-store-ecode.kargotest.com/rest/s1/konekt-store/v1/productStore/PHC_Step1_Prd_Store/categories', {
+      method: 'GET',
+      credentials: 'include',
+      headers: { 'Accept': 'application/json' }
+    });
+    const catsData = await cats.json();
+    document.getElementById('out').textContent += '\n\nStep 2 categories responseCode: ' + catsData.responseCode + '\n\n' + JSON.stringify(catsData, null, 2);
+    console.log('FULL RESULT:', catsData);
+  } catch(err) {
+    document.getElementById('out').textContent += '\n\nBLOCKED: ' + err;
+    console.log('BLOCKED:', err);
+  }
+}
 </script>
 </body>
 </html>
