@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head><title>KS-07 CORS PoC</title></head>
+<body>
+<h3>KS-07 CORS Browser Test</h3>
+<p>Open F12 Console to see result</p>
+<pre id="out">Running...</pre>
+<script>
+fetch('https://konekt-store-ecode.kargotest.com/rest/s1/konekt-store/v1/productStore/PHC_Step1_Prd_Store/categories', {
+  method: 'GET',
+  credentials: 'include',
+  headers: { 'Accept': 'application/json' }
+})
+.then(r => r.json())
+.then(data => {
+  document.getElementById('out').textContent = JSON.stringify(data, null, 2);
+  console.log('SUCCESS - cross-origin read:', data);
+})
+.catch(err => {
+  document.getElementById('out').textContent = 'BLOCKED: ' + err;
+  console.log('BLOCKED:', err);
+});
+</script>
+</body>
+</html>
